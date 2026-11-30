@@ -1,0 +1,13 @@
+# Optional. Copy to config/roi_basis.yml when ROI should follow venue capital.
+# Dates are inclusive UTC dates, the same cut as dashboard PnL.
+# Ranges on one venue must not overlap. A later overlapping row is ignored.
+# PnL・Vol sums every venue range that covers the fill's UTC date.
+# Strategy Balance uses the range that covers today for that venue.
+venue_capital:
+  example_venue:
+    - start: 2026-01-01
+      end: 2026-06-30
+      capital_usd: 2000
+    - start: 2026-07-01
+      end: 9999-12-31
+      capital_usd: 3000

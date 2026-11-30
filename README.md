@@ -10,7 +10,7 @@ The deployment authority is the [Community Deployment Guide](https://github.com/
 
 ## Before the first run
 
-1. Copy each file in `config/examples/` to `config/<name>` without the `.example` suffix. The seven live files are `locale.yml`, `month_target.yml`, `ops_schedule.yml`, `protective_exit.yml`, `strategies.yml`, `strategy_results.yml`, and `venues.yml`. Edit them. An empty file is rejected. `render-build.sh` copies these live files, not the examples.
+1. Copy each file in `config/examples/` to `config/<name>` without the `.example` suffix. The seven live files are `locale.yml`, `month_target.yml`, `ops_schedule.yml`, `protective_exit.yml`, `strategies.yml`, `strategy_results.yml`, and `venues.yml`. Edit them. An empty file is rejected. `render-build.sh` copies these live files, not the examples. `roi_basis.yml` is optional. When `config/roi_basis.yml` is present, the build copies it too. It is a `venue_capital` map. Each venue holds inclusive `start`, `end`, and `capital_usd` ranges. Ranges on one venue must not overlap. A later overlapping row is ignored. PnL・Vol sums the ranges that cover the fill's UTC date. Strategy Balance uses the range that covers today for that venue.
 2. Leave `venueadd/venues.yaml` as `venues: []` until a purchased venue is added. Each added `sha` is 40 hex characters. When the list is not empty, store one fine-grained personal access token as the `VENUEADD_READ_TOKEN` secret. Signal Nexus does not keep that token.
 3. Create the Actions variables and secrets named in [deploy/target.env.example](deploy/target.env.example). The guide lists which nine secrets are required for the first run and which names wait. Set `DEPLOY_ANALYTICS` to `true` immediately before that run. Do not commit the values.
 

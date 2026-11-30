@@ -10,7 +10,7 @@
 
 ## 最初の実行の前
 
-1. `config/examples/` の各ファイルを、`.example` を外した `config/<name>` へコピーします。七つの実ファイルは `locale.yml`、`month_target.yml`、`ops_schedule.yml`、`protective_exit.yml`、`strategies.yml`、`strategy_results.yml`、`venues.yml` です。編集します。空のファイルは拒否されます。`render-build.sh` がコピーするのは、これらの実ファイルであり、例ではありません。
+1. `config/examples/` の各ファイルを、`.example` を外した `config/<name>` へコピーします。七つの実ファイルは `locale.yml`、`month_target.yml`、`ops_schedule.yml`、`protective_exit.yml`、`strategies.yml`、`strategy_results.yml`、`venues.yml` です。編集します。空のファイルは拒否されます。`render-build.sh` がコピーするのは、これらの実ファイルであり、例ではありません。`roi_basis.yml` は任意です。`config/roi_basis.yml` があるときだけ、ビルドがそれもコピーします。中身は `venue_capital` です。会場ごとに、含む `start`、`end`、`capital_usd` の期間を並べます。一つの会場の期間は重ねません。重なる後の行は無視します。PnL・Vol は、約定の UTC 日付を含む期間を会場ごとに足します。Strategy Balance は、今日を含むその会場の期間を使います。
 2. 購入した会場を足すまで、`venueadd/venues.yaml` は `venues: []` のままです。足す `sha` は 16 進 40 文字です。一覧が空でないときは、fine-grained personal access token を一つ、`VENUEADD_READ_TOKEN` の secret として置きます。Signal Nexus はその token を保持しません。
 3. [deploy/target.env.example](deploy/target.env.example) の変数と secret を Actions に作ります。ガイドが、初回に必要な九つと、待つ名前を分けています。`DEPLOY_ANALYTICS` は、その実行の直前に `true` にします。値は commit しません。
 
