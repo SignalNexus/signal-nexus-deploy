@@ -1,0 +1,27 @@
+# Non-production release checks for the deploy template.
+# This workflow does not deploy, does not use production secrets, and does not change core-pin.
+
+name: release-ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release-ci:
+    name: release-ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Release artifact checks
+        run: bash .github/scripts/release_ci.sh
+      - name: Negative tests
+        run: bash .github/scripts/negative_tests.sh
