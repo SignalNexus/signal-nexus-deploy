@@ -9,6 +9,13 @@ if [[ ! "$pin" =~ ^[0-9a-f]{40}$ ]]; then
   exit 1
 fi
 
+# Caller runtime lives in config/. A sibling ops/runtime registry is not part of
+# this template and must not become an implicit Core config source.
+if [[ -f ops/runtime/venues.yml || -f ../ops/runtime/venues.yml ]]; then
+  echo "ops/runtime is not a caller config path" >&2
+  exit 1
+fi
+
 names=(
   locale.yml
   month_target.yml
@@ -30,6 +37,10 @@ git init -q .core
 git -C .core remote add origin https://github.com/SignalNexus/signal-nexus.git
 git -C .core fetch --depth 1 origin "$pin"
 git -C .core checkout --detach --quiet FETCH_HEAD
+if [[ -d .core/ops || -d .core/config ]]; then
+  echo "public core must not ship ops or config" >&2
+  exit 1
+fi
 mkdir -p .core/config
 for name in "${names[@]}"; do
   cp "config/$name" ".core/config/$name"
