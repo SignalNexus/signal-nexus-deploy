@@ -18,6 +18,78 @@ Render の build command は `bash render-build.sh && pip install -r .core/requi
 
 新しい公開コアの commit に移すときは、その commit を `core-pin` と `deploy.yml` の二か所に書きます。一致しないときは、pin の確認で止まります。
 
+## Local dry-run
+
+最初の安全確認に、Render、Linux VM、GitHub の deploy secret、会場の API key は不要です。ホスト配備の前に、この経路を使います。
+
+前提は Git、Python 3.12、`pip`、`curl` です。
+
+1. 上の手順1どおり、必須の七つをコピーします。ROI を会場資金で出さない限り、`roi_basis.yml` は置きません。
+2. pin した公開コアを取得し、呼び出し元の設定をコピーします。
+
+```bash
+bash render-build.sh
+python3 -m pip install -r .core/requirements.txt
+```
+
+3. 24文字以上の local 用 dummy secret を export します。`EXECUTION_MODE=dry_run` のままにします。`EXECUTION_MODE=live` は設定しません。
+
+```bash
+export EXECUTION_MODE=dry_run
+export KILL_SWITCH=false
+export WEBHOOK_SECRET=replace-with-local-secret-01
+export ANALYTICS_API_SECRET=replace-with-local-analytics-secret
+```
+
+4. `.core` から Core を起動し、health を確認します。
+
+```bash
+cd .core
+uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+別の shell で `curl -fsS http://127.0.0.1:8000/health` が `{"status":"ok"}` を返すことを確認します。
+
+5. dry-run の webhook を1回送ります。`BAR_TIME` は現在の UTC を `YYYY-MM-DDTHH:MM:SSZ` で入れます。
+
+```bash
+curl -sS -X POST http://127.0.0.1:8000/webhook \
+  -H "Content-Type: application/json" \
+  -d "{\"secret\":\"replace-with-local-secret-01\",\"strategy_id\":\"example-btc-spot\",\"symbol\":\"BTC/USDT\",\"action\":\"BUY\",\"bar_time\":\"BAR_TIME\",\"client_order_id\":\"local-dry-1\"}"
+```
+
+応答の status は `dry_run` です。Ctrl+C で止めます。
+
+この local 経路は注文を出しません。ホスト配備、`DEPLOY_ANALYTICS=true`、`EXECUTION_MODE=live` は、所有者が明示承認するまで off です。
+
+## Troubleshooting
+
+| 症状 | 対応 |
+| --- | --- |
+| `venues.yml is missing` など必須名の欠落 | その example を `config/<name>` へコピーして再ビルドします |
+| `roi_basis.yml is empty` | 空ファイルを消すか、空でない `venue_capital` を書きます |
+| `is invalid YAML` | 名指しされたファイルを直して再ビルドします |
+| `unexpected config path` | 必須7ファイルと任意の `roi_basis.yml` 以外の `config/*.yml` を外します |
+| `ops/runtime is not a caller config path` | 呼び出し元ファイルを `config/` に置き、隣の `ops/runtime` を外します |
+| `core-pin must be 40 hex characters` | 40文字の pin に戻します |
+| `public core fetch failed` | `SignalNexus/signal-nexus` への到達を確認し、upgrade する意図がなければ pin は変えません |
+| 短い secret で process が止まる | `WEBHOOK_SECRET` と `ANALYTICS_API_SECRET` を 24 文字以上にします |
+| `GET /health` が失敗する | uvicorn の log を読み、`.core/config` に必須7ファイルがあることを確認します |
+| webhook が 401 | process 起動時と同じ `WEBHOOK_SECRET` を送ります |
+| webhook が 422 `venue is disabled` | 呼び出し元の `venues.yml` でその会場を有効にし、再ビルドして再起動します |
+
+## Uninstall
+
+local dry-run では uvicorn を止め、`.core` と local の secret export を消します。呼び出し元の `config/*.yml` は次の dry-run 用に残しても、clone ごと消しても構いません。
+
+ホスト環境では `DEPLOY_ANALYTICS` を false にし、Render service を止め、呼び出し元 host の削除は所有者が承認したあとだけ行います。このテンプレートは、別の caller の repository を消しません。
+
+## Costs
+
+local dry-run が使うのは、公開コアの取得とこの repository だけです。有料の Render plan、VM、会場購入は不要です。
+
+ホストした Community deploy は GitHub Actions、Render Web Service、Linux VM を使います。これらは caller のアカウントで課金されることがあります。購入会場は任意で、health と dry-run には不要です。Control、Fundamental、Research も任意で、Core の起動には不要です。
+
 ## 実行
 
 Render の `GET /health` が `{"status":"ok"}` になるまで待ちます。そのあと `deploy` workflow を `workflow_dispatch` で実行します。各 secret は名前で、公開の reusable workflow へ渡します。workflow にホスト名はありません。`venues: []` に `VENUEADD_READ_TOKEN` は要りません。`BUILTIN_VENUES=none` は MEXC futures の secret を要求しません。

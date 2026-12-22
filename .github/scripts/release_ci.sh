@@ -22,6 +22,15 @@ if ! grep -Fq "$pin" "$ROOT/.github/workflows/deploy.yml"; then
   exit 1
 fi
 
+echo "=== ONBOARDING README ==="
+grep -Fq "## Local dry-run" "$ROOT/README.md"
+grep -Fq "EXECUTION_MODE=dry_run" "$ROOT/README.md"
+grep -Fq "WEBHOOK_SECRET" "$ROOT/README.md"
+grep -Fq "## Troubleshooting" "$ROOT/README.md"
+grep -Fq "## Uninstall" "$ROOT/README.md"
+grep -Fq "## Local dry-run" "$ROOT/README_JA.md"
+echo onboarding_readme_ok
+
 echo "=== SECRET / AUTHOR PATH SCAN ==="
 python3 "$ROOT/.github/scripts/secret_scan.py"
 if [[ -d "$ROOT/ops" ]]; then
