@@ -11,6 +11,27 @@ bash -n "$ROOT/.github/scripts/negative_tests.sh"
 bash -n "$ROOT/.github/scripts/check_public_core_boundary.sh"
 bash -n "$ROOT/.github/scripts/verify_config_hashes.sh"
 
+echo "=== README COMMUNITY PATH ==="
+grep -Fq "Community Deployment Guide" "$ROOT/README.md"
+grep -Fq "Community Deployment Guide" "$ROOT/README_JA.md"
+grep -Fq "## Troubleshooting" "$ROOT/README.md"
+grep -Fq "## Troubleshooting" "$ROOT/README_JA.md"
+grep -Fq "## Uninstall" "$ROOT/README.md"
+grep -Fq "## Uninstall" "$ROOT/README_JA.md"
+grep -Fq "## Costs" "$ROOT/README.md"
+grep -Fq "## Costs" "$ROOT/README_JA.md"
+grep -Fq "roi_basis.yml" "$ROOT/README.md"
+grep -Fq "roi_basis.yml" "$ROOT/README_JA.md"
+if grep -Fq "Local dry-run" "$ROOT/README.md" || grep -Fq "Local dry-run" "$ROOT/README_JA.md"; then
+  echo "README must not add a local dry-run onboarding path" >&2
+  exit 1
+fi
+if grep -Fq "## Local dry-run" "$ROOT/README.md"; then
+  echo "README must not add a local dry-run onboarding path" >&2
+  exit 1
+fi
+echo readme_community_path_ok
+
 echo "=== CORE-PIN FORMAT ==="
 pin="$(tr -d '[:space:]' < "$ROOT/core-pin")"
 if [[ ! "$pin" =~ ^[0-9a-f]{40}$ ]]; then
